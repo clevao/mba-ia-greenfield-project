@@ -1,3 +1,4 @@
+import { Category } from '../categories/entities/category.entity';
 import { BullModule, getQueueToken } from '@nestjs/bullmq';
 import { ConfigModule } from '@nestjs/config';
 import { Test, type TestingModule } from '@nestjs/testing';
@@ -14,13 +15,21 @@ import {
   cleanAllTables,
   createTestDataSource,
 } from '../test/create-test-data-source';
+import { StorageService } from '../storage/storage.service';
 import { User } from '../users/entities/user.entity';
 import { Video, VideoStatus } from './entities/video.entity';
 import { VideoUploadService } from './video-upload.service';
 import { VIDEO_PROCESSING_QUEUE } from './videos.constants';
 import { VideosModule } from './videos.module';
 
-const ALL_ENTITIES = [User, Channel, RefreshToken, VerificationToken, Video];
+const ALL_ENTITIES = [
+  User,
+  Channel,
+  RefreshToken,
+  VerificationToken,
+  Video,
+  Category,
+];
 const PART_SIZE = 5 * 1024 * 1024;
 
 describe('VideoUploadService (integration)', () => {
@@ -130,6 +139,20 @@ describe('VideoUploadService (integration)', () => {
     const rejected = results.find((r) => r.status === 'rejected');
     expect(rejected?.reason).toBeInstanceOf(InvalidUploadStateException);
     expect(await queue.getWaitingCount()).toBe(1);
+  });
+
+  it('should delete the custom thumbnail on abort', async () => {
+    const storage = module.get(StorageService, { strict: false });
+    const created = await service.create(userId, request);
+    const key = 'abort-thumbnail-test';
+    await storage.putObject(key, Buffer.from('image'), 'image/png');
+    await dataSource
+      .getRepository(Video)
+      .update({ public_id: created.public_id }, { custom_thumbnail_key: key });
+
+    await service.abort(userId, created.public_id);
+
+    expect(await storage.getObjectSize(key)).toBeNull();
   });
 
   it('should remove the draft on abort', async () => {

@@ -6,22 +6,32 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
+  Put,
+  FileTypeValidator,
+  ParseFilePipe,
+  UploadedFile,
+  UseFilters,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
   ApiOperation,
   ApiResponse,
   ApiTags,
-  getSchemaPath,
 } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { JwtPayload } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { ApiErrorEnvelope } from '../common/openapi/api-error-envelope.dto';
+import { errorResponse } from '../common/openapi/error-response.decorator';
 import { CompleteUploadDto } from './dto/complete-upload.dto';
 import { CreateVideoDto } from './dto/create-video.dto';
 import { PartUrlsDto } from './dto/part-urls.dto';
+import { UpdateVideoDto } from './dto/update-video.dto';
 import {
   CompleteUploadResponseDto,
   CreateVideoResponseDto,
@@ -32,15 +42,14 @@ import {
   VideoResponseDto,
   VideoUrlResponseDto,
 } from './dto/video-response.dto';
+import { ThumbnailTooLargeFilter } from './thumbnail-too-large.filter';
 import { VideoDeliveryService } from './video-delivery.service';
+import { VideoEditService } from './video-edit.service';
 import { VideoUploadService } from './video-upload.service';
-
-const errorResponse = (status: number, description: string) =>
-  ApiResponse({
-    status,
-    description,
-    schema: { $ref: getSchemaPath(ApiErrorEnvelope) },
-  });
+import {
+  MAX_THUMBNAIL_SIZE_BYTES,
+  THUMBNAIL_CONTENT_TYPES,
+} from './videos.constants';
 
 // The global limit (10 requests per minute) would break multipart uploads.
 @SkipThrottle()
@@ -51,6 +60,7 @@ export class VideosController {
   constructor(
     private readonly uploadService: VideoUploadService,
     private readonly deliveryService: VideoDeliveryService,
+    private readonly editService: VideoEditService,
   ) {}
 
   @Post()
@@ -160,6 +170,91 @@ export class VideosController {
     @Param('publicId') publicId: string,
   ): Promise<VideoResponseDto> {
     return this.deliveryService.getVideo(user.sub, publicId);
+  }
+
+  @Patch(':publicId')
+  @ApiOperation({
+    summary: 'Edit the information of a video',
+    description: 'Only the sent fields change.',
+  })
+  @ApiResponse({ status: 200, description: 'Video', type: VideoResponseDto })
+  @errorResponse(400, 'Validation failed, or category does not exist')
+  @errorResponse(401, 'Missing or invalid token')
+  @errorResponse(404, 'Video not found')
+  @errorResponse(409, 'A published video must keep a category')
+  update(
+    @CurrentUser() user: JwtPayload,
+    @Param('publicId') publicId: string,
+    @Body() dto: UpdateVideoDto,
+  ): Promise<VideoResponseDto> {
+    return this.editService.update(user.sub, publicId, dto);
+  }
+
+  @Put(':publicId/publication')
+  @ApiOperation({
+    summary: 'Publish a video',
+    description: 'Repeating the call keeps the first publication date.',
+  })
+  @ApiResponse({ status: 200, description: 'Video', type: VideoResponseDto })
+  @errorResponse(401, 'Missing or invalid token')
+  @errorResponse(404, 'Video not found')
+  @errorResponse(409, 'Processing not finished, or no title or category')
+  publish(
+    @CurrentUser() user: JwtPayload,
+    @Param('publicId') publicId: string,
+  ): Promise<VideoResponseDto> {
+    return this.editService.publish(user.sub, publicId);
+  }
+
+  @Delete(':publicId/publication')
+  @ApiOperation({ summary: 'Unpublish a video' })
+  @ApiResponse({ status: 200, description: 'Video', type: VideoResponseDto })
+  @errorResponse(401, 'Missing or invalid token')
+  @errorResponse(404, 'Video not found')
+  unpublish(
+    @CurrentUser() user: JwtPayload,
+    @Param('publicId') publicId: string,
+  ): Promise<VideoResponseDto> {
+    return this.editService.unpublish(user.sub, publicId);
+  }
+
+  @Put(':publicId/thumbnail')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: MAX_THUMBNAIL_SIZE_BYTES },
+    }),
+  )
+  @UseFilters(ThumbnailTooLargeFilter)
+  @ApiOperation({
+    summary: 'Replace the thumbnail of a video',
+    description: 'JPEG, PNG or WebP up to 2 MB, checked by the file content.',
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['file'],
+      properties: { file: { type: 'string', format: 'binary' } },
+    },
+  })
+  @ApiResponse({ status: 200, description: 'Video', type: VideoResponseDto })
+  @errorResponse(400, 'No file, or not an accepted image')
+  @errorResponse(401, 'Missing or invalid token')
+  @errorResponse(404, 'Video not found')
+  @errorResponse(413, 'Image larger than 2 MB')
+  setThumbnail(
+    @CurrentUser() user: JwtPayload,
+    @Param('publicId') publicId: string,
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [
+          new FileTypeValidator({ fileType: THUMBNAIL_CONTENT_TYPES }),
+        ],
+      }),
+    )
+    file: Express.Multer.File,
+  ): Promise<VideoResponseDto> {
+    return this.editService.setThumbnail(user.sub, publicId, file.buffer);
   }
 
   @Get(':publicId/stream')

@@ -1,3 +1,4 @@
+import { Category } from '../categories/entities/category.entity';
 import { BullModule } from '@nestjs/bullmq';
 import { ConfigModule } from '@nestjs/config';
 import { Test, type TestingModule } from '@nestjs/testing';
@@ -19,7 +20,14 @@ import { Video } from './entities/video.entity';
 import { VideoDeliveryService } from './video-delivery.service';
 import { VideosModule } from './videos.module';
 
-const ALL_ENTITIES = [User, Channel, RefreshToken, VerificationToken, Video];
+const ALL_ENTITIES = [
+  User,
+  Channel,
+  RefreshToken,
+  VerificationToken,
+  Video,
+  Category,
+];
 
 describe('VideoDeliveryService (integration)', () => {
   let module: TestingModule;
@@ -71,6 +79,27 @@ describe('VideoDeliveryService (integration)', () => {
     const { url } = await service.getStreamUrl(owner.userId, video.public_id);
 
     expect(await (await fetch(url)).text()).toBe(PLAYBACK_CONTENT);
+  });
+
+  it('should prefer the custom thumbnail and expose the new fields', async () => {
+    const owner = await createOwner('owner');
+    const video = await seedReadyVideo(dataSource, storage, owner.channelId);
+    await dataSource.getRepository(Video).update(video.id, {
+      description: 'about',
+      custom_thumbnail_key: video.playback_key,
+    });
+
+    const result = await service.getVideo(owner.userId, video.public_id);
+
+    expect(result).toMatchObject({
+      description: 'about',
+      category: null,
+      visibility: 'public',
+      published_at: null,
+    });
+    expect(await (await fetch(result.thumbnail_url!)).text()).toBe(
+      PLAYBACK_CONTENT,
+    );
   });
 
   it('should not find the video of another channel', async () => {

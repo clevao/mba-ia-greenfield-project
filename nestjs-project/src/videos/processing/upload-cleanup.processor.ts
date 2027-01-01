@@ -67,16 +67,20 @@ export class UploadCleanupProcessor
         id: video.id,
         status: VideoStatus.DRAFT,
       });
-      if (!removed.affected || !video.upload_id) return;
+      if (!removed.affected) return;
 
-      try {
-        await this.storage.abortMultipartUpload(
-          video.original_key,
-          video.upload_id,
-        );
-      } catch (error) {
-        if ((error as Error).name !== 'NoSuchUpload') throw error;
+      if (video.upload_id) await this.abortUpload(video, video.upload_id);
+      if (video.custom_thumbnail_key) {
+        await this.storage.deleteObject(video.custom_thumbnail_key);
       }
     });
+  }
+
+  private async abortUpload(video: Video, uploadId: string): Promise<void> {
+    try {
+      await this.storage.abortMultipartUpload(video.original_key, uploadId);
+    } catch (error) {
+      if ((error as Error).name !== 'NoSuchUpload') throw error;
+    }
   }
 }

@@ -167,6 +167,21 @@ export class StorageService implements OnModuleInit {
     );
   }
 
+  async putObject(
+    key: string,
+    body: Buffer,
+    contentType: string,
+  ): Promise<void> {
+    await this.client.send(
+      new PutObjectCommand({
+        Bucket: this.config.bucket,
+        Key: key,
+        Body: body,
+        ContentType: contentType,
+      }),
+    );
+  }
+
   /** Sends a local file, in parts when it does not fit in a single one. */
   async uploadFile(
     key: string,

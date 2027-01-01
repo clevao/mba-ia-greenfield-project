@@ -1,5 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource, QueryFailedError } from 'typeorm';
+import {
+  ChannelNotFoundException,
+  NicknameAlreadyExistsException,
+} from '../common/exceptions/domain.exception';
+import { RESERVED_NICKNAME } from './channels.constants';
+import { ChannelResponseDto } from './dto/channel-response.dto';
+import { UpdateChannelDto } from './dto/update-channel.dto';
 import { appendRandomSuffix, sanitizeNickname } from './nickname.util';
 import { Channel } from './entities/channel.entity';
 
@@ -27,6 +34,49 @@ export class ChannelsService {
       .findOneBy({ user_id: userId });
   }
 
+  async getOwn(userId: string): Promise<ChannelResponseDto> {
+    return toResponse(await this.findOwned(userId));
+  }
+
+  async getByNickname(nickname: string): Promise<Channel> {
+    const channel = await this.dataSource
+      .getRepository(Channel)
+      .findOneBy({ nickname });
+    if (!channel) throw new ChannelNotFoundException();
+    return channel;
+  }
+
+  async getPublic(nickname: string): Promise<ChannelResponseDto> {
+    return toResponse(await this.getByNickname(nickname));
+  }
+
+  async update(
+    userId: string,
+    dto: UpdateChannelDto,
+  ): Promise<ChannelResponseDto> {
+    const channel = await this.findOwned(userId);
+    const changes = Object.fromEntries(
+      Object.entries(dto).filter(([, value]) => value !== undefined),
+    );
+    if (Object.keys(changes).length === 0) return toResponse(channel);
+
+    try {
+      await this.dataSource.getRepository(Channel).update(channel.id, changes);
+    } catch (error) {
+      if (isPgUniqueViolationOnColumn(error, NICKNAME_COLUMN)) {
+        throw new NicknameAlreadyExistsException();
+      }
+      throw error;
+    }
+    return toResponse({ ...channel, ...changes });
+  }
+
+  private async findOwned(userId: string): Promise<Channel> {
+    const channel = await this.findByUserId(userId);
+    if (!channel) throw new ChannelNotFoundException();
+    return channel;
+  }
+
   async createChannel(userId: string, email: string): Promise<Channel> {
     const baseNickname = sanitizeNickname(email.split('@')[0]);
 
@@ -34,10 +84,10 @@ export class ChannelsService {
       let nickname = baseNickname;
 
       for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-        const existing = await manager.findOne(Channel, {
-          where: { nickname },
-        });
-        if (existing) {
+        const taken =
+          nickname === RESERVED_NICKNAME ||
+          (await manager.findOne(Channel, { where: { nickname } }));
+        if (taken) {
           nickname = appendRandomSuffix(baseNickname);
           continue;
         }
@@ -65,4 +115,12 @@ export class ChannelsService {
       );
     });
   }
+}
+
+function toResponse({
+  name,
+  nickname,
+  description,
+}: Channel): ChannelResponseDto {
+  return { name, nickname, description };
 }

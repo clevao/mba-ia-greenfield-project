@@ -1,3 +1,4 @@
+import { Category } from '../../categories/entities/category.entity';
 import { DataSource, Repository } from 'typeorm';
 import { Channel } from '../../channels/entities/channel.entity';
 import { User } from '../../users/entities/user.entity';
@@ -10,7 +11,14 @@ import { VerificationToken } from './verification-token.entity';
 
 import { Video } from '../../videos/entities/video.entity';
 
-const ALL_ENTITIES = [User, Channel, RefreshToken, VerificationToken, Video];
+const ALL_ENTITIES = [
+  User,
+  Channel,
+  RefreshToken,
+  VerificationToken,
+  Video,
+  Category,
+];
 
 describe('RefreshToken entity (integration)', () => {
   let dataSource: DataSource;

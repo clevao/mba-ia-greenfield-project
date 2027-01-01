@@ -1,3 +1,4 @@
+import { Category } from '../../categories/entities/category.entity';
 import { DataSource, Repository } from 'typeorm';
 import { RefreshToken } from '../../auth/entities/refresh-token.entity';
 import { VerificationToken } from '../../auth/entities/verification-token.entity';
@@ -7,9 +8,16 @@ import {
   createTestDataSource,
 } from '../../test/create-test-data-source';
 import { User } from '../../users/entities/user.entity';
-import { Video, VideoStatus } from './video.entity';
+import { Video, VideoStatus, VideoVisibility } from './video.entity';
 
-const ALL_ENTITIES = [User, Channel, RefreshToken, VerificationToken, Video];
+const ALL_ENTITIES = [
+  User,
+  Channel,
+  RefreshToken,
+  VerificationToken,
+  Video,
+  Category,
+];
 
 describe('Video entity (integration)', () => {
   let dataSource: DataSource;
@@ -78,6 +86,25 @@ describe('Video entity (integration)', () => {
     await expect(
       videos.insert(
         videoData({ channel_id: '00000000-0000-0000-0000-000000000000' }),
+      ),
+    ).rejects.toThrow(/foreign key/i);
+  });
+
+  it('should default to public and unpublished, without a category', async () => {
+    const { id } = await videos.save(videoData());
+
+    const video = await videos.findOneByOrFail({ id });
+
+    expect(video.visibility).toBe(VideoVisibility.PUBLIC);
+    expect(video.published_at).toBeNull();
+    expect(video.category_id).toBeNull();
+    expect(video.description).toBeNull();
+  });
+
+  it('should reject a category that does not exist', async () => {
+    await expect(
+      videos.insert(
+        videoData({ category_id: '00000000-0000-0000-0000-000000000000' }),
       ),
     ).rejects.toThrow(/foreign key/i);
   });

@@ -12,6 +12,7 @@ import {
 } from './dto/video-response.dto';
 import { Video, VideoStatus } from './entities/video.entity';
 import { findOwnedVideo } from './find-owned-video';
+import { loadOwnerVideo } from './owner-video';
 
 @Injectable()
 export class VideoDeliveryService {
@@ -26,21 +27,7 @@ export class VideoDeliveryService {
 
   async getVideo(userId: string, publicId: string): Promise<VideoResponseDto> {
     const video = await this.findOwned(userId, publicId);
-    return {
-      public_id: video.public_id,
-      title: video.title,
-      status: video.status,
-      failure_reason: video.failure_reason,
-      duration_seconds: video.duration_seconds,
-      width: video.width,
-      height: video.height,
-      video_codec: video.video_codec,
-      audio_codec: video.audio_codec,
-      thumbnail_url: video.thumbnail_key
-        ? await this.storage.getDownloadUrl(video.thumbnail_key)
-        : null,
-      created_at: video.created_at.toISOString(),
-    };
+    return loadOwnerVideo(this.videos, this.storage, video.id);
   }
 
   async getStreamUrl(
