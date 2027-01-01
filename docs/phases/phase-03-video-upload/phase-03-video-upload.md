@@ -104,7 +104,7 @@ Deliver, in the backend only, upload de vídeos com suporte a arquivos de até 1
 ### SI-03.4 — Implementar o upload com pré-cadastro em rascunho
 
 **Route:** POST /videos, GET /videos/{publicId}/upload/parts, POST /videos/{publicId}/upload/part-urls, POST /videos/{publicId}/upload/complete, DELETE /videos/{publicId}/upload
-**Test Specs:** _pending /plan-test-specs_
+**Test Specs:** see `nestjs-project/specs/videos-upload.plan.md`
 **Authorization:** Authenticated (POST /videos); Owner (demais)
 
 **Description:** Fluxo em que o cliente envia o arquivo direto ao armazenamento e a API só coordena.
@@ -177,7 +177,7 @@ Deliver, in the backend only, upload de vídeos com suporte a arquivos de até 1
 ### SI-03.6 — Expor consulta, streaming e download
 
 **Route:** GET /videos/{publicId}, GET /videos/{publicId}/stream, GET /videos/{publicId}/download
-**Test Specs:** _pending /plan-test-specs_
+**Test Specs:** see `nestjs-project/specs/videos-delivery.plan.md`
 **Authorization:** Owner
 
 **Description:** Entrega ao dono o status do vídeo e URLs temporárias de reprodução e download.
