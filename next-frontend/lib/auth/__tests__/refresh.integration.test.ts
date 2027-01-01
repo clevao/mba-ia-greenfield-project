@@ -1,17 +1,25 @@
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 
 import { server } from "@/mocks/server";
 
-// Shared cookie store for the session mock — same pattern as session.test.ts.
+// Cookie store per request: concurrent requests run in separate stores, so two
+// users (or two requests of one user) never see each other's cookie writes.
+const { requestCookies } = await vi.hoisted(async () => {
+  const { AsyncLocalStorage } = await import("node:async_hooks");
+  return { requestCookies: new AsyncLocalStorage<Map<string, string>>() };
+});
 const cookieMap = new Map<string, string>();
 
 vi.mock("next/headers", () => ({
-  cookies: vi.fn().mockResolvedValue({
-    get: (name: string) =>
-      cookieMap.has(name) ? { name, value: cookieMap.get(name)! } : undefined,
-    set: (name: string, value: string) => { cookieMap.set(name, value); },
-    delete: (name: string) => { cookieMap.delete(name); },
+  cookies: vi.fn(async () => {
+    const store = requestCookies.getStore() ?? cookieMap;
+    return {
+      get: (name: string) =>
+        store.has(name) ? { name, value: store.get(name)! } : undefined,
+      set: (name: string, value: string) => { store.set(name, value); },
+      delete: (name: string) => { store.delete(name); },
+    };
   }),
 }));
 
@@ -27,6 +35,25 @@ const SEED_SESSION = {
   userId: "user-1",
   email: "alice@example.com",
   channelSlug: "alice",
+};
+
+// Keeps the renewal in flight long enough for the concurrent request to reach it.
+const REFRESH_LATENCY_MS = 200;
+
+/** Accepts only access tokens issued by a refresh. */
+const protectedByToken = () =>
+  http.get(UPSTREAM_URL, ({ request }) =>
+    request.headers.get("Authorization")?.startsWith("Bearer new-at")
+      ? HttpResponse.json({ ok: true })
+      : new HttpResponse(null, { status: 401 })
+  );
+
+/** What a BFF route handler does: reads the token from its own session. */
+const fetchWithSessionToken = async () => {
+  const { accessToken } = await getSession();
+  return fetch(UPSTREAM_URL, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
 };
 
 beforeEach(async () => {
@@ -77,8 +104,9 @@ describe("withRefresh", () => {
     let refreshCalls = 0;
     server.use(
       http.get(UPSTREAM_URL, () => new HttpResponse(null, { status: 401 })),
-      http.post(`${env.API_URL}/auth/refresh`, () => {
+      http.post(`${env.API_URL}/auth/refresh`, async () => {
         refreshCalls++;
+        await delay(REFRESH_LATENCY_MS);
         return HttpResponse.json({ access_token: "new-at", refresh_token: "new-rt" });
       })
     );
@@ -104,5 +132,68 @@ describe("withRefresh", () => {
 
     const session = await getSession();
     expect(session.isLoggedIn).toBeFalsy();
+  });
+
+  it("two concurrent requests of one user both retry with the new token", async () => {
+    let refreshCalls = 0;
+    server.use(
+      protectedByToken(),
+      http.post(`${env.API_URL}/auth/refresh`, async () => {
+        refreshCalls++;
+        await delay(REFRESH_LATENCY_MS);
+        return HttpResponse.json({ access_token: "new-at", refresh_token: "new-rt" });
+      })
+    );
+    const first = new Map(cookieMap);
+    const second = new Map(cookieMap);
+
+    const responses = await Promise.all([
+      requestCookies.run(first, () => withRefresh(fetchWithSessionToken)),
+      requestCookies.run(second, () => withRefresh(fetchWithSessionToken)),
+    ]);
+
+    expect(responses.map((res) => res.status)).toEqual([200, 200]);
+    expect(refreshCalls).toBe(1);
+    for (const store of [first, second]) {
+      const session = await requestCookies.run(store, () => getSession());
+      expect(session.refreshToken).toBe("new-rt");
+    }
+  });
+
+  it("concurrent users each refresh their own session", async () => {
+    server.use(
+      protectedByToken(),
+      http.post(`${env.API_URL}/auth/refresh`, async ({ request }) => {
+        const { refresh_token } = (await request.json()) as { refresh_token: string };
+        await delay(REFRESH_LATENCY_MS);
+        return HttpResponse.json({
+          access_token: `new-at:${refresh_token}`,
+          refresh_token: `new-rt:${refresh_token}`,
+        });
+      })
+    );
+    const alice = new Map(cookieMap);
+    const bob = new Map<string, string>();
+    await requestCookies.run(bob, () =>
+      setSession({
+        accessToken: "bob-access-token",
+        refreshToken: "bob-refresh-token",
+        userId: "user-2",
+        email: "bob@example.com",
+        channelSlug: "bob",
+      })
+    );
+
+    const responses = await Promise.all([
+      requestCookies.run(alice, () => withRefresh(fetchWithSessionToken)),
+      requestCookies.run(bob, () => withRefresh(fetchWithSessionToken)),
+    ]);
+
+    expect(responses.map((res) => res.status)).toEqual([200, 200]);
+    const aliceSession = await requestCookies.run(alice, () => getSession());
+    const bobSession = await requestCookies.run(bob, () => getSession());
+    expect(aliceSession.refreshToken).toBe("new-rt:old-refresh-token");
+    expect(bobSession.refreshToken).toBe("new-rt:bob-refresh-token");
+    expect(bobSession.userId).toBe("user-2");
   });
 });
