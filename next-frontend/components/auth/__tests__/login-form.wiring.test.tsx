@@ -7,14 +7,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { server } from "@/mocks/server"
 import { LoginForm } from "../login-form"
 
-const { refreshMock } = vi.hoisted(() => ({ refreshMock: vi.fn() }))
+const { pushMock, refreshMock } = vi.hoisted(() => ({
+  pushMock: vi.fn(),
+  refreshMock: vi.fn(),
+}))
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ refresh: refreshMock }),
+  useRouter: () => ({ push: pushMock, refresh: refreshMock }),
 }))
 
 beforeEach(() => {
+  pushMock.mockClear()
   refreshMock.mockClear()
+  window.history.replaceState(null, "", "/login")
 })
 
 function envelope(statusCode: number, message: string) {
@@ -50,6 +55,24 @@ describe("<LoginForm /> wiring", () => {
     })
     expect(JSON.stringify(received[0])).not.toMatch(/access_token|refresh_token/)
     expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ["/login", "/"],
+    ["/login?returnTo=/upload", "/upload"],
+    ["/login?returnTo=https://evil.example", "/"],
+  ])("from %s navigates to %s after signing in", async (url, target) => {
+    const user = userEvent.setup()
+    window.history.replaceState(null, "", url)
+    server.use(
+      http.post("/api/auth/login", () => HttpResponse.json({}, { status: 200 }))
+    )
+
+    render(<LoginForm />)
+    await fillValid(user)
+    await user.click(screen.getByRole("button", { name: "Sign in" }))
+
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith(target))
   })
 
   it("maps a 401 to a form-level invalid-credentials alert", async () => {

@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { ApiErrorEnvelope } from "@/lib/api/contracts"
 import { mapLoginErrorToForm } from "@/lib/auth/error-mapping"
+import { safeReturnTo } from "@/lib/auth/return-to"
 import { cn } from "@/lib/utils"
 
 // Client-side validation mirror (authored per phase-02-auth-frontend/TD-04 —
@@ -51,8 +52,11 @@ function LoginForm({ className, ...props }: React.ComponentProps<"form">) {
     }
 
     // On 200 the BFF has already sealed the iron-session cookie (tokens never
-    // cross to the browser, per TD-02). Refresh so server chrome reflects the
-    // authenticated session (per phase-02-auth-frontend/TD-06).
+    // cross to the browser, per TD-02). Go back to where the user was headed and
+    // refresh so server chrome reflects the authenticated session (per
+    // phase-02-auth-frontend/TD-06).
+    const returnTo = new URLSearchParams(window.location.search).get("returnTo")
+    router.push(safeReturnTo(returnTo))
     router.refresh()
   }
 
