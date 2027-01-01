@@ -2,20 +2,25 @@ import { env } from "@/lib/env";
 
 import { destroySession, getSession, setSession } from "./session";
 
-let refreshPromise: Promise<boolean> | null = null;
+interface Tokens {
+  accessToken: string;
+  refreshToken: string;
+}
 
-async function tryRefresh(): Promise<boolean> {
-  const session = await getSession();
+// In-flight renewals keyed by refresh token: only requests holding the same
+// token share one. The result is the tokens, not a side effect, because each
+// request has to write them to its own cookie.
+const pendingRefreshes = new Map<string, Promise<Tokens | null>>();
 
+async function requestTokens(refreshToken: string): Promise<Tokens | null> {
   const res = await fetch(`${env.API_URL}/auth/refresh`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refresh_token: session.refreshToken }),
+    body: JSON.stringify({ refresh_token: refreshToken }),
   });
 
   if (!res.ok) {
-    await destroySession();
-    return false;
+    return null;
   }
 
   const data = (await res.json()) as {
@@ -24,13 +29,38 @@ async function tryRefresh(): Promise<boolean> {
   };
 
   if (!data.access_token || !data.refresh_token) {
+    return null;
+  }
+
+  return {
+    accessToken: data.access_token,
+    refreshToken: data.refresh_token,
+  };
+}
+
+function requestTokensOnce(refreshToken: string): Promise<Tokens | null> {
+  let pending = pendingRefreshes.get(refreshToken);
+  if (!pending) {
+    pending = requestTokens(refreshToken).finally(() => {
+      pendingRefreshes.delete(refreshToken);
+    });
+    pendingRefreshes.set(refreshToken, pending);
+  }
+  return pending;
+}
+
+async function refreshSession(
+  session: Awaited<ReturnType<typeof getSession>>
+): Promise<boolean> {
+  const tokens = await requestTokensOnce(session.refreshToken);
+
+  if (!tokens) {
     await destroySession();
     return false;
   }
 
   await setSession({
-    accessToken: data.access_token,
-    refreshToken: data.refresh_token,
+    ...tokens,
     userId: session.userId,
     email: session.email,
     channelSlug: session.channelSlug,
@@ -39,25 +69,19 @@ async function tryRefresh(): Promise<boolean> {
   return true;
 }
 
-function refreshOnce(): Promise<boolean> {
-  if (!refreshPromise) {
-    refreshPromise = tryRefresh().finally(() => {
-      refreshPromise = null;
-    });
-  }
-  return refreshPromise;
-}
-
 export async function withRefresh(
   fetcher: () => Promise<Response>
 ): Promise<Response> {
+  // Read before the call so that, on a 401, the lookup of an in-flight renewal
+  // is immediate instead of waiting for the cookie to be decrypted.
+  const session = await getSession();
   const response = await fetcher();
 
   if (response.status !== 401) {
     return response;
   }
 
-  const refreshed = await refreshOnce();
+  const refreshed = await refreshSession(session);
 
   if (!refreshed) {
     return new Response(
