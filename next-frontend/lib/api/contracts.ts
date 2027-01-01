@@ -55,3 +55,29 @@ export type RefreshTokenPair =
 // Shared error envelope (all auth 4xx responses)
 export type ApiErrorEnvelope =
   paths["/auth/register"]["post"]["responses"][400]["content"]["application/json"];
+
+// ─── Videos ───────────────────────────────────────────────────────────────────
+
+export type CreateVideoDto =
+  paths["/videos"]["post"]["requestBody"]["content"]["application/json"];
+
+export type CreateVideoResponse =
+  paths["/videos"]["post"]["responses"][201]["content"]["application/json"];
+
+export type StoredParts =
+  paths["/videos/{publicId}/upload/parts"]["get"]["responses"][200]["content"]["application/json"];
+
+export type PartUrlsDto =
+  paths["/videos/{publicId}/upload/part-urls"]["post"]["requestBody"]["content"]["application/json"];
+
+export type PartUrls =
+  paths["/videos/{publicId}/upload/part-urls"]["post"]["responses"][200]["content"]["application/json"];
+
+export type CompleteUploadDto =
+  paths["/videos/{publicId}/upload/complete"]["post"]["requestBody"]["content"]["application/json"];
+
+export type CompleteUploadResponse =
+  paths["/videos/{publicId}/upload/complete"]["post"]["responses"][202]["content"]["application/json"];
+
+export type Video =
+  paths["/videos/{publicId}"]["get"]["responses"][200]["content"]["application/json"];

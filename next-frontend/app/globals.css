@@ -61,6 +61,7 @@
   --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-progress-track: var(--progress-track);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-input-background: var(--input-background);
@@ -302,7 +303,7 @@
     --chart-3: #ff2a2a;
     --chart-4: #ff0000;
     --chart-5: #d90000;
-    --progress-track: #ffffff;
+    --progress-track: #3d3d3d;
   }
 }
 
