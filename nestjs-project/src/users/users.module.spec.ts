@@ -1,3 +1,4 @@
+import { Category } from '../categories/entities/category.entity';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { RefreshToken } from '../auth/entities/refresh-token.entity';
@@ -9,7 +10,14 @@ import { UsersModule } from './users.module';
 
 import { Video } from '../videos/entities/video.entity';
 
-const ALL_ENTITIES = [User, Channel, RefreshToken, VerificationToken, Video];
+const ALL_ENTITIES = [
+  User,
+  Channel,
+  RefreshToken,
+  VerificationToken,
+  Video,
+  Category,
+];
 
 describe('UsersModule', () => {
   it('should compile successfully', async () => {

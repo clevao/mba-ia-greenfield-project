@@ -9,6 +9,7 @@ import {
   UpdateDateColumn,
   type ValueTransformer,
 } from 'typeorm';
+import { Category } from '../../categories/entities/category.entity';
 import { Channel } from '../../channels/entities/channel.entity';
 
 export enum VideoStatus {
@@ -16,6 +17,11 @@ export enum VideoStatus {
   PROCESSING = 'processing',
   READY = 'ready',
   FAILED = 'failed',
+}
+
+export enum VideoVisibility {
+  PUBLIC = 'public',
+  UNLISTED = 'unlisted',
 }
 
 /** Postgres returns `bigint` and `numeric` as strings. */
@@ -26,6 +32,7 @@ const numericTransformer: ValueTransformer = {
 
 @Entity('videos')
 @Index(['status', 'created_at'])
+@Index(['channel_id', 'published_at'])
 export class Video {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -88,6 +95,26 @@ export class Video {
   @Column({ type: 'varchar', length: 50, nullable: true })
   audio_codec: string | null;
 
+  @Column({ type: 'text', nullable: true })
+  description: string | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  category_id: string | null;
+
+  @Column({
+    type: 'enum',
+    enum: VideoVisibility,
+    default: VideoVisibility.PUBLIC,
+  })
+  visibility: VideoVisibility;
+
+  /** `null` means not published; independent from the processing status. */
+  @Column({ type: 'timestamptz', nullable: true })
+  published_at: Date | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  custom_thumbnail_key: string | null;
+
   @CreateDateColumn()
   created_at: Date;
 
@@ -97,4 +124,8 @@ export class Video {
   @ManyToOne(() => Channel, (channel) => channel.videos, { nullable: false })
   @JoinColumn({ name: 'channel_id' })
   channel: Channel;
+
+  @ManyToOne(() => Category, (category) => category.videos, { nullable: true })
+  @JoinColumn({ name: 'category_id' })
+  category: Category | null;
 }

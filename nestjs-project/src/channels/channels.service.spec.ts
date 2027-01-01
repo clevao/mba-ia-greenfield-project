@@ -1,4 +1,8 @@
 import { DataSource, QueryFailedError } from 'typeorm';
+import {
+  ChannelNotFoundException,
+  NicknameAlreadyExistsException,
+} from '../common/exceptions/domain.exception';
 import { ChannelsService } from './channels.service';
 import { Channel } from './entities/channel.entity';
 
@@ -134,6 +138,56 @@ describe('ChannelsService', () => {
         service.createChannel('user-id', 'carol@example.com'),
       ).rejects.toThrow('Connection lost');
       expect(manager.save).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('never gives out the reserved nickname', async () => {
+    const manager = makeManager({
+      findOne: jest.fn().mockResolvedValue(null),
+      create: jest.fn((_entity: unknown, data: object) => data),
+      save: jest.fn((data: object) => Promise.resolve(data)),
+    });
+    const service = new ChannelsService(makeDataSource(manager));
+
+    const result = await service.createChannel('user-id', 'me@example.com');
+
+    expect(result.nickname).toMatch(/^me_[a-z0-9]{3}$/);
+  });
+
+  describe('update', () => {
+    const makeRepository = (found: Channel | null) => ({
+      findOneBy: jest.fn().mockResolvedValue(found),
+      update: jest.fn(),
+    });
+    const makeService = (repository: ReturnType<typeof makeRepository>) =>
+      new ChannelsService({
+        getRepository: () => repository,
+      } as unknown as DataSource);
+
+    it('refuses a user without a channel', async () => {
+      const service = makeService(makeRepository(null));
+
+      await expect(service.update('user-id', { name: 'x' })).rejects.toThrow(
+        ChannelNotFoundException,
+      );
+    });
+
+    it('reports a nickname in use', async () => {
+      const repository = makeRepository(makeChannel('ana'));
+      repository.update.mockRejectedValue(makeUniqueError());
+
+      await expect(
+        makeService(repository).update('user-id', { nickname: 'abc' }),
+      ).rejects.toThrow(NicknameAlreadyExistsException);
+    });
+
+    it('re-throws other errors', async () => {
+      const repository = makeRepository(makeChannel('ana'));
+      repository.update.mockRejectedValue(new Error('Connection lost'));
+
+      await expect(
+        makeService(repository).update('user-id', { nickname: 'abc' }),
+      ).rejects.toThrow('Connection lost');
     });
   });
 });

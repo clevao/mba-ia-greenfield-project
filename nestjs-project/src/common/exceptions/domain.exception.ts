@@ -94,3 +94,37 @@ export class InvalidPartNumberException extends DomainException {
     super('VALIDATION_ERROR', 400, 'Part number is out of range');
   }
 }
+
+export class CategoryNotFoundException extends DomainException {
+  constructor() {
+    super('CATEGORY_NOT_FOUND', 400, 'Category does not exist');
+  }
+}
+
+export class VideoNotPublishableException extends DomainException {
+  constructor() {
+    super(
+      'VIDEO_NOT_PUBLISHABLE',
+      409,
+      'A published video needs finished processing, a title and a category',
+    );
+  }
+}
+
+export class ThumbnailTooLargeException extends DomainException {
+  constructor() {
+    super('THUMBNAIL_TOO_LARGE', 413, 'Thumbnail is larger than 2 MB');
+  }
+}
+
+export class ChannelNotFoundException extends DomainException {
+  constructor() {
+    super('CHANNEL_NOT_FOUND', 404, 'Channel not found');
+  }
+}
+
+export class NicknameAlreadyExistsException extends DomainException {
+  constructor() {
+    super('NICKNAME_ALREADY_EXISTS', 409, 'Nickname is already in use');
+  }
+}

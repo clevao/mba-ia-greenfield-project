@@ -1,3 +1,4 @@
+import { Category } from '../../categories/entities/category.entity';
 import { BullModule } from '@nestjs/bullmq';
 import { ConfigModule } from '@nestjs/config';
 import { Test, type TestingModule } from '@nestjs/testing';
@@ -24,7 +25,14 @@ import type { VideoProcessJobData } from '../videos.constants';
 import { VideoProcessingModule } from './video-processing.module';
 import { VideoProcessor } from './video.processor';
 
-const ALL_ENTITIES = [User, Channel, RefreshToken, VerificationToken, Video];
+const ALL_ENTITIES = [
+  User,
+  Channel,
+  RefreshToken,
+  VerificationToken,
+  Video,
+  Category,
+];
 
 describe('VideoProcessor (integration)', () => {
   let module: TestingModule;

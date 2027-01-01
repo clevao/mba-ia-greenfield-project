@@ -21,3 +21,6 @@ export const UPLOADS_CLEANUP_QUEUE = 'uploads-cleanup';
 export const UPLOADS_CLEANUP_JOB = 'uploads.cleanup';
 export const UPLOADS_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
 export const ABANDONED_UPLOAD_AGE_MS = 24 * 60 * 60 * 1000;
+
+export const MAX_THUMBNAIL_SIZE_BYTES = 2 * 1024 * 1024;
+export const THUMBNAIL_CONTENT_TYPES = /^image\/(jpeg|png|webp)$/;

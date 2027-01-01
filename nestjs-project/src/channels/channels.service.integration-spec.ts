@@ -1,3 +1,4 @@
+import { Category } from '../categories/entities/category.entity';
 import { DataSource, Repository } from 'typeorm';
 import { RefreshToken } from '../auth/entities/refresh-token.entity';
 import { VerificationToken } from '../auth/entities/verification-token.entity';
@@ -6,12 +7,20 @@ import {
   createTestDataSource,
 } from '../test/create-test-data-source';
 import { User } from '../users/entities/user.entity';
+import { NicknameAlreadyExistsException } from '../common/exceptions/domain.exception';
 import { ChannelsService } from './channels.service';
 import { Channel } from './entities/channel.entity';
 
 import { Video } from '../videos/entities/video.entity';
 
-const ALL_ENTITIES = [User, Channel, RefreshToken, VerificationToken, Video];
+const ALL_ENTITIES = [
+  User,
+  Channel,
+  RefreshToken,
+  VerificationToken,
+  Video,
+  Category,
+];
 
 describe('ChannelsService (integration)', () => {
   let dataSource: DataSource;
@@ -89,6 +98,22 @@ describe('ChannelsService (integration)', () => {
 
       const channels = await channelRepository.find();
       expect(channels).toHaveLength(2);
+    });
+  });
+
+  describe('update', () => {
+    it('refuses the nickname of another channel', async () => {
+      const first = await createUser();
+      const second = await createUser();
+      await channelsService.createChannel(first.id, 'taken@example.com');
+      await channelsService.createChannel(second.id, 'mine@example.com');
+
+      await expect(
+        channelsService.update(second.id, { nickname: 'taken' }),
+      ).rejects.toThrow(NicknameAlreadyExistsException);
+      expect(
+        await channelsService.update(second.id, { description: 'about' }),
+      ).toEqual({ name: 'mine', nickname: 'mine', description: 'about' });
     });
   });
 });

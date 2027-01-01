@@ -168,4 +168,14 @@ describe('StorageService (integration)', () => {
     );
     await storage.abortMultipartUpload(keys.at(-1)!, uploadId);
   });
+
+  it('should store a buffer with its content type', async () => {
+    const key = newKey();
+
+    await storage.putObject(key, Buffer.from('image bytes'), 'image/png');
+
+    const response = await fetch(await storage.getDownloadUrl(key));
+    expect(response.headers.get('content-type')).toBe('image/png');
+    expect(await response.text()).toBe('image bytes');
+  });
 });

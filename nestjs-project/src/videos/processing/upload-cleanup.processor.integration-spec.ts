@@ -1,3 +1,4 @@
+import { Category } from '../../categories/entities/category.entity';
 import { BullModule, getQueueToken } from '@nestjs/bullmq';
 import { ConfigModule } from '@nestjs/config';
 import { Test, type TestingModule } from '@nestjs/testing';
@@ -20,7 +21,14 @@ import { UPLOADS_CLEANUP_QUEUE } from '../videos.constants';
 import { UploadCleanupProcessor } from './upload-cleanup.processor';
 import { VideoProcessingModule } from './video-processing.module';
 
-const ALL_ENTITIES = [User, Channel, RefreshToken, VerificationToken, Video];
+const ALL_ENTITIES = [
+  User,
+  Channel,
+  RefreshToken,
+  VerificationToken,
+  Video,
+  Category,
+];
 const HOUR = 60 * 60 * 1000;
 
 describe('UploadCleanupProcessor (integration)', () => {
@@ -110,6 +118,20 @@ describe('UploadCleanupProcessor (integration)', () => {
 
     expect(await videos().findOneBy({ id: old.id })).toBeNull();
     expect(await canComplete(old.key, old.uploadId)).toBe(false);
+  });
+
+  it('should delete the custom thumbnail of a removed draft', async () => {
+    const old = await givenVideo(VideoStatus.DRAFT, 25);
+    const key = `${old.key}-thumbnail`;
+    await storage.putObject(key, Buffer.from('image'), 'image/png');
+    await videos().update(
+      { original_key: old.key },
+      { custom_thumbnail_key: key },
+    );
+
+    await processor.process();
+
+    expect(await storage.getObjectSize(key)).toBeNull();
   });
 
   it('should keep recent drafts and videos in other statuses', async () => {

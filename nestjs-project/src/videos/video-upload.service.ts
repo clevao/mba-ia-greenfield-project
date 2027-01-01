@@ -188,6 +188,9 @@ export class VideoUploadService {
       video.original_key,
       video.upload_id,
     );
+    if (video.custom_thumbnail_key) {
+      await this.storage.deleteObject(video.custom_thumbnail_key);
+    }
   }
 
   private async insertDraft(
