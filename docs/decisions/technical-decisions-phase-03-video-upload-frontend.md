@@ -204,6 +204,32 @@ _Subprojects in scope:_
 
 ---
 
+## TD-07: Composing the unique video link
+
+**Scope:** Frontend
+
+**Capability:** URL única por vídeo, sem conflito com outros vídeos
+
+**Context:** The upload screen shows the video link. The API returns only `public_id`, unique by `phase-03-video-upload/TD-07`, and the path is `/v/<public_id>` (screen inventory). What is open is where the full address is composed, that is, which origin it uses. The watch page at that path arrives in Phase 05.
+
+**Options:**
+
+### Option A: In the browser, from the current origin
+- The client joins `window.location.origin` and `/v/<public_id>` in one helper.
+- **Pros:** no new configuration, no BFF or backend change.
+- **Cons:** the link carries whatever host the user is on (IP, preview or alternate domain).
+
+### Option B: In the BFF, from a server-only `APP_URL`
+- A new env var holds the public address; the BFF adds the full link to the video response.
+- **Pros:** one canonical address, reusable by later server-side features such as share metadata.
+- **Cons:** one more variable in the schema, `.env` and Compose; the BFF reshapes the response.
+
+**Recommendation:** **Option A** — the link has no destination before Phase 05 and there is a single origin today; moving to B later is contained in one helper.
+
+**Decision:** A (In the browser, from the current origin)
+
+---
+
 ## Decisions Summary
 
 | ID | Scope | Decision | Recommendation | Choice |
@@ -214,13 +240,35 @@ _Subprojects in scope:_
 | TD-04 | Frontend | Processing status | Polling with own hook | A (Polling with an own hook) |
 | TD-05 | Frontend | Page protection | Authenticated layout | A (Layout of an authenticated route group) |
 | TD-06 | Frontend | E2E of the upload | `page.route()` on storage host | A (`page.route()` only for the fake storage host) |
+| TD-07 | Frontend | Video link | Compose in the browser | A (In the browser, from the current origin) |
 
 ## Notes for planning
 
-- The video link shown after upload has no destination until the watch page (Phase 05). The link format is still to be defined.
+- The video link shown after upload has no destination until the watch page (Phase 05). The link is `/v/<public_id>` (TD-07).
 - A video can stay in `processing` if the API fails before queuing the job; the status screen should not wait forever.
 - Error, cancel, resume and failure states are not in the two Figma frames and need to be proposed.
 - Found in current code, outside this slice: `lib/auth/refresh.ts` keeps one `refreshPromise` for the whole server process, so concurrent requests from different users can share one refresh result. Upload and polling will be its first frequent users.
+
+## Approved screen states (no Figma frame)
+
+Approved by the user on 2027-01-01 (validation OQ-1). UI texts are in English, like the design.
+
+| State | Behaviour |
+|-------|-----------|
+| Dragging a file over the drop zone | Drop zone highlighted |
+| Invalid, empty or larger than 10 GB | Message in the drop zone; no draft is created |
+| Draft creation fails | Message and "Try again" |
+| Session expired | Go to login; afterwards, choosing the same file resumes |
+| Cancel | Button with confirmation; aborts the upload |
+| A part fails | 3 retries, then "Retry" or "Cancel" |
+| Interrupted upload on return | Ask for the same file, or "Discard" |
+| Leaving during an upload | Browser warning |
+| Processing | Indicator; after 10 minutes, "taking longer than expected" and "Check again" |
+| Ready | Thumbnail, duration, quality and "Upload another" |
+| Failed | Reason and "Upload another" (no reprocessing) |
+| Link copied | "Copied" for 2 s |
+
+**Dark theme:** `--progress-track` becomes `#3d3d3d` in `next-frontend/app/globals.css`, so the progress fill is visible (validation OQ-2).
 
 ## Sources
 
