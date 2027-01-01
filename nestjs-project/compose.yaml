@@ -1,5 +1,6 @@
 services:
   nestjs-api:
+    image: streamtube-nestjs
     build: 
       context: .
       dockerfile: Dockerfile.dev
@@ -12,6 +13,25 @@ services:
         condition: service_healthy
       mailpit:
         condition: service_started
+      storage:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  video-worker:
+    image: streamtube-nestjs
+    # Same image as the API, which is the service that builds it.
+    pull_policy: never
+    command: npm run start:worker
+    volumes:
+      - .:/home/node/app
+    depends_on:
+      db:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   db:
     image: postgres:17
@@ -33,4 +53,33 @@ services:
       - "1025:1025"
       - "8025:8025"
 
+  storage:
+    image: chrislusf/seaweedfs:4.60
+    command: server -s3 -dir=/data -ip=storage -ip.bind=0.0.0.0 -s3.port=8333 -volume.max=0 -master.volumeSizeLimitMB=1024
+    ports:
+      - "8333:8333"
+    environment:
+      - AWS_ACCESS_KEY_ID=${STORAGE_ACCESS_KEY:-streamtube}
+      - AWS_SECRET_ACCESS_KEY=${STORAGE_SECRET_KEY:-streamtube-secret}
+    volumes:
+      - storage-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  storage-data:
+  redis-data:
