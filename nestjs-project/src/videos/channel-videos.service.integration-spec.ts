@@ -32,6 +32,15 @@ describe('ChannelVideosService (integration)', () => {
   });
 
   describe('listOwn', () => {
+    it('reports the counted views', async () => {
+      const owner = await createOwner(dataSource, 'owner');
+      await seedVideo(dataSource, owner.channelId, { view_count: 3 });
+
+      const page = await service.listOwn(owner.userId, { page: 1, limit: 2 });
+
+      expect(page.items[0].views_count).toBe(3);
+    });
+
     it('pages the videos of the own channel, newest first', async () => {
       const owner = await createOwner(dataSource, 'owner');
       const other = await createOwner(dataSource, 'other');

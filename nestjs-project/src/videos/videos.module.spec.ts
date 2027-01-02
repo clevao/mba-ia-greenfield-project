@@ -12,6 +12,8 @@ import { User } from '../users/entities/user.entity';
 import { Video } from './entities/video.entity';
 import { ChannelVideosService } from './channel-videos.service';
 import { VideoUploadService } from './video-upload.service';
+import { REDIS_CLIENT } from './redis.provider';
+import { WatchService } from './watch.service';
 import { VIDEO_PROCESSING_QUEUE } from './videos.constants';
 import { VideosModule } from './videos.module';
 
@@ -39,6 +41,8 @@ describe('VideosModule', () => {
     expect(module.get(getQueueToken(VIDEO_PROCESSING_QUEUE))).toBeDefined();
     expect(module.get(VideoUploadService)).toBeDefined();
     expect(module.get(ChannelVideosService)).toBeDefined();
+    expect(module.get(WatchService)).toBeDefined();
+    expect(module.get(REDIS_CLIENT, { strict: false })).toBeDefined();
     await module.close();
   }, 30000);
 });

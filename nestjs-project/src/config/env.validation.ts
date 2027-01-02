@@ -30,6 +30,11 @@ export const envValidationSchema = Joi.object({
     .min(5 * 1024 * 1024)
     .default(100 * 1024 * 1024),
   STORAGE_URL_EXPIRATION_SECONDS: Joi.number().integer().min(1).default(3600),
+  STORAGE_PLAYBACK_URL_EXPIRATION_SECONDS: Joi.number()
+    .integer()
+    .min(1)
+    .max(7 * 24 * 60 * 60)
+    .default(6 * 60 * 60),
   REDIS_HOST: Joi.string().default('redis'),
   REDIS_PORT: Joi.number().port().default(6379),
   QUEUE_PREFIX: Joi.string().default('bull'),

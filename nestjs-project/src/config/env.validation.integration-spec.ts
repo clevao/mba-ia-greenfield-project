@@ -42,3 +42,21 @@ describe('envValidationSchema — SWAGGER_ENABLED', () => {
     expect(value.SWAGGER_ENABLED).toBe('false');
   });
 });
+
+describe('envValidationSchema — STORAGE_PLAYBACK_URL_EXPIRATION_SECONDS', () => {
+  it('should default to 6 hours', () => {
+    const { value, error } = validate({}) as {
+      value: Record<string, number>;
+      error?: Error;
+    };
+    expect(error).toBeUndefined();
+    expect(value.STORAGE_PLAYBACK_URL_EXPIRATION_SECONDS).toBe(21600);
+  });
+
+  it('should reject more than 7 days', () => {
+    const { error } = validate({
+      STORAGE_PLAYBACK_URL_EXPIRATION_SECONDS: '604801',
+    });
+    expect(error!.message).toContain('STORAGE_PLAYBACK_URL_EXPIRATION_SECONDS');
+  });
+});
