@@ -12,7 +12,11 @@ function SideNav() {
     >
       <SideNavItem href="/" label="Home" icon={<HomeIcon />} />
       <h2 className="px-4 pt-4 pb-2 text-h3">You</h2>
-      <SideNavItem label="Your videos" icon={<YourVideosIcon />} />
+      <SideNavItem
+        href="/my-videos"
+        label="Your videos"
+        icon={<YourVideosIcon />}
+      />
       <SideNavItem label="Liked videos" icon={<ThumbsUpIcon />} />
     </nav>
   )

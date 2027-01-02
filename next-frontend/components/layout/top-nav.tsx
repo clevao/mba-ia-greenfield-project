@@ -2,10 +2,12 @@ import Link from "next/link"
 
 import { BrandLogo } from "@/components/auth/brand-logo"
 import { AddIcon } from "@/components/icons/add-icon"
+import { AccountMenuContainer } from "@/components/layout/account-menu-container"
 import { MenuIcon } from "@/components/icons/menu-icon"
+import { Button } from "@/components/ui/button"
 import { IconButton, iconButtonVariants } from "@/components/ui/icon-button"
 
-function TopNav({ email }: { email: string }) {
+function TopNav({ email }: { email?: string }) {
   return (
     <header
       data-slot="top-nav"
@@ -17,22 +19,22 @@ function TopNav({ email }: { email: string }) {
         </IconButton>
         <BrandLogo size="md" />
       </div>
-      <div className="flex items-center gap-6">
-        <Link
-          href="/upload"
-          aria-label="Upload video"
-          className={iconButtonVariants({ variant: "outline", size: "lg" })}
-        >
-          <AddIcon />
-        </Link>
-        <span
-          role="img"
-          aria-label={`Signed in as ${email}`}
-          className="flex size-9 items-center justify-center rounded-full bg-input-background text-label-lg uppercase"
-        >
-          {email.charAt(0)}
-        </span>
-      </div>
+      {email ? (
+        <div className="flex items-center gap-6">
+          <Link
+            href="/upload"
+            aria-label="Upload video"
+            className={iconButtonVariants({ variant: "outline", size: "lg" })}
+          >
+            <AddIcon />
+          </Link>
+          <AccountMenuContainer email={email} />
+        </div>
+      ) : (
+        <Button asChild>
+          <Link href="/login">Sign in</Link>
+        </Button>
+      )}
     </header>
   )
 }

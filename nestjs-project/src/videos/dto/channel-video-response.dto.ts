@@ -1,7 +1,9 @@
 export class ChannelVideoDto {
   public_id: string;
   title: string;
+  description: string | null;
   thumbnail_url: string | null;
+  duration_seconds: number | null;
   status: string;
   visibility: string;
   published_at: string | null;

@@ -28,3 +28,25 @@ export function qualityLabel(
 export function videoLink(origin: string, publicId: string): string {
   return `${origin}/v/${publicId}`;
 }
+
+const TIME_UNITS = [
+  ["year", 365 * 24 * 3600],
+  ["month", 30 * 24 * 3600],
+  ["week", 7 * 24 * 3600],
+  ["day", 24 * 3600],
+  ["hour", 3600],
+  ["minute", 60],
+] as const;
+
+/** "3 days ago"; anything under a minute is "just now". */
+export function formatTimeAgo(date: string, now: number = Date.now()): string {
+  const seconds = Math.max(0, (now - new Date(date).getTime()) / 1000);
+  const formatter = new Intl.RelativeTimeFormat("en", { numeric: "always" });
+
+  for (const [unit, size] of TIME_UNITS) {
+    if (seconds >= size) {
+      return formatter.format(-Math.floor(seconds / size), unit);
+    }
+  }
+  return "just now";
+}

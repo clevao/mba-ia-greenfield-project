@@ -14,3 +14,8 @@ export function safeReturnTo(value: string | null | undefined): string {
   }
   return value;
 }
+
+/** Login URL that brings the user back to `path`; slashes are left readable. */
+export function loginPath(path: string): string {
+  return `/login?returnTo=${encodeURIComponent(path).replaceAll("%2F", "/")}`;
+}

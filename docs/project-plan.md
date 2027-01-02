@@ -98,6 +98,7 @@ Edição das informações do vídeo, fluxo de rascunho e publicação, painel d
 - Edição de vídeos a partir do painel
 - Edição das informações do canal: nickname, nome e descrição
 - Página pública do canal com informações e listagem de vídeos
+- Logout
 
 **Entregáveis:** edição completa de vídeos, rascunho/publicação, painel de gerenciamento, edição de canal, página pública do canal.
 

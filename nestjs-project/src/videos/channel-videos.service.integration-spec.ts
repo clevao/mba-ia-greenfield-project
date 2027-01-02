@@ -65,6 +65,30 @@ describe('ChannelVideosService (integration)', () => {
         comments_count: 0,
       });
     });
+
+    it('returns description and duration from the database, null included', async () => {
+      const owner = await createOwner(dataSource, 'owner');
+      await seedVideo(dataSource, owner.channelId, {
+        description: 'About it',
+        duration_seconds: 125,
+        created_at: day(2),
+      });
+      await seedVideo(dataSource, owner.channelId, {
+        description: null,
+        duration_seconds: null,
+        created_at: day(1),
+      });
+
+      const { items } = await service.listOwn(owner.userId, {
+        page: 1,
+        limit: 20,
+      });
+
+      expect(items).toMatchObject([
+        { description: 'About it', duration_seconds: 125 },
+        { description: null, duration_seconds: null },
+      ]);
+    });
   });
 
   describe('listPublic', () => {

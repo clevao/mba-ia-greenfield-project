@@ -16,9 +16,19 @@ beforeEach(async () => {
 const context = (publicId: string) => ({ params: Promise.resolve({ publicId }) });
 
 let GET: (typeof import("@/app/api/videos/[publicId]/route"))["GET"];
+let PATCH: (typeof import("@/app/api/videos/[publicId]/route"))["PATCH"];
 beforeAll(async () => {
-  ({ GET } = await import("@/app/api/videos/[publicId]/route"));
+  ({ GET, PATCH } = await import("@/app/api/videos/[publicId]/route"));
 });
+
+const patch = (publicId: string, body: object) =>
+  PATCH(
+    new Request("http://localhost", {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
+    context(publicId)
+  );
 
 const call = (publicId: string) =>
   GET(new Request("http://localhost"), context(publicId));
@@ -40,5 +50,39 @@ describe("GET /api/videos/{publicId}", () => {
 
     expect(res.status).toBe(404);
     expect((await res.json()).error).toBe("VIDEO_NOT_FOUND");
+  });
+});
+
+describe("PATCH /api/videos/{publicId}", () => {
+  it("sends the changes and returns the updated video", async () => {
+    const res = await patch("draft-video", {
+      title: "New title",
+      visibility: "unlisted",
+    });
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      title: "New title",
+      visibility: "unlisted",
+    });
+  });
+
+  it.each([
+    ["missing-video", {}, 404, "VIDEO_NOT_FOUND"],
+    ["draft-video", { category_id: "unknown" }, 400, "CATEGORY_NOT_FOUND"],
+  ])("passes the error of %s through", async (id, body, status, code) => {
+    const res = await patch(id, body);
+
+    expect(res.status).toBe(status);
+    expect((await res.json()).error).toBe(code);
+  });
+
+  it("returns 401 without a session", async () => {
+    cookieJar.clear();
+
+    const res = await patch("draft-video", { title: "x" });
+
+    expect(res.status).toBe(401);
+    expect((await res.json()).error).toBe("UNAUTHORIZED");
   });
 });
