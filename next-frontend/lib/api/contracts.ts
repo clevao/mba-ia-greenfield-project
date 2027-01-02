@@ -116,3 +116,16 @@ export type PublicVideoPage =
   paths["/channels/{nickname}/videos"]["get"]["responses"][200]["content"]["application/json"];
 
 export type PublicVideo = PublicVideoPage["items"][number];
+
+// ─── Watch ────────────────────────────────────────────────────────────────────
+
+export type WatchVideo =
+  paths["/watch/{publicId}"]["get"]["responses"][200]["content"]["application/json"];
+
+export type WatchDownload =
+  paths["/watch/{publicId}/download"]["get"]["responses"][200]["content"]["application/json"];
+
+export type WatchSuggestions =
+  paths["/watch/{publicId}/suggestions"]["get"]["responses"][200]["content"]["application/json"];
+
+export type WatchSuggestion = WatchSuggestions["items"][number];

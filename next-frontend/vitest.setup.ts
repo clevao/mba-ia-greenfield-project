@@ -19,3 +19,14 @@ if (typeof globalThis.ResizeObserver === "undefined") {
 process.env.API_URL = process.env.API_URL ?? "http://nestjs-api:3000";
 process.env.SESSION_PASSWORD =
   process.env.SESSION_PASSWORD ?? "test-session-secret-that-is-at-least-32ch";
+
+// jsdom ships no matchMedia; Media Chrome calls it when it is imported.
+if (typeof window !== "undefined" && typeof window.matchMedia === "undefined") {
+  window.matchMedia = (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      addEventListener() {},
+      removeEventListener() {},
+    }) as unknown as MediaQueryList;
+}
