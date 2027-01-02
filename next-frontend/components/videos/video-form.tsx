@@ -6,6 +6,9 @@ import { Controller, useForm, useWatch } from "react-hook-form"
 import { z } from "zod"
 
 import { FieldError } from "@/components/auth/field-error"
+import { CheckCircleIcon } from "@/components/icons/check-circle-icon"
+import { GlobeIcon } from "@/components/icons/globe-icon"
+import { LinkIcon } from "@/components/icons/link-icon"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -37,11 +40,13 @@ const VISIBILITY_OPTIONS = [
     value: "public",
     title: "Public",
     description: "Everyone can find and watch this video",
+    Icon: GlobeIcon,
   },
   {
     value: "unlisted",
     title: "Unlisted",
     description: "Only people with the link can watch it",
+    Icon: LinkIcon,
   },
 ] as const
 
@@ -152,8 +157,8 @@ function VideoForm({
   )
 
   return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-6">
-      <h2 className="text-h3">Details</h2>
+    <form noValidate onSubmit={submit} className="flex w-full max-w-170 flex-col gap-6">
+      <h2 className="text-h2">Details</h2>
 
       <div className="flex flex-col gap-1">
         <Label htmlFor={`${id}-title`}>Title</Label>
@@ -175,8 +180,21 @@ function VideoForm({
         <FieldError message={descriptionError} />
       </div>
 
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={`${id}-category`}>Category</Label>
+      <div className="flex flex-col gap-3">
+        <h3 className="text-h2">Thumbnail</h3>
+        <p className="text-body-md text-muted-foreground">
+          Select or upload a picture that shows what&apos;s in your video.
+        </p>
+        {thumbnail}
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <h3 id={`${id}-category`} className="text-h2">
+          Category
+        </h3>
+        <p className="text-body-md text-muted-foreground">
+          Add your video to a category so viewers can find it more easily.
+        </p>
         <Controller
           control={form.control}
           name="categoryId"
@@ -187,9 +205,9 @@ function VideoForm({
               onValueChange={(value) => value && field.onChange(value)}
             >
               <SelectTrigger
-                id={`${id}-category`}
+                aria-labelledby={`${id}-category`}
                 ref={field.ref}
-                className="w-full"
+                className="w-full max-w-md"
                 aria-invalid={Boolean(errors.category)}
               >
                 <SelectValue placeholder="Select a category" />
@@ -207,41 +225,43 @@ function VideoForm({
         <FieldError message={errors.category} />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <h3 className="text-label-lg">Thumbnail</h3>
-        {thumbnail}
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <h3 id={`${id}-visibility`} className="text-label-lg">
+      <div className="flex flex-col gap-3">
+        <h3 id={`${id}-visibility`} className="text-h2">
           Visibility
         </h3>
+        <p className="text-body-md text-muted-foreground">
+          Choose who can see your video.
+        </p>
         <Controller
           control={form.control}
           name="visibility"
           render={({ field }) => (
             <RadioGroup
               aria-labelledby={`${id}-visibility`}
+              className="max-w-xl gap-6"
               value={field.value}
               onValueChange={field.onChange}
             >
-              {VISIBILITY_OPTIONS.map((option) => (
+              {VISIBILITY_OPTIONS.map(({ value, title, description, Icon }) => (
                 <label
-                  key={option.value}
-                  className="flex items-center gap-3 rounded-[var(--radius-2)] border border-border p-4 has-data-checked:bg-input-background"
+                  key={value}
+                  className="flex items-start gap-3 rounded-[var(--radius-1)] border border-border p-4 has-data-checked:border-foreground has-data-checked:bg-input-background"
                 >
                   <RadioGroupItem
-                    value={option.value}
-                    aria-label={option.title}
-                    aria-describedby={`${id}-${option.value}`}
+                    value={value}
+                    aria-label={title}
+                    aria-describedby={`${id}-${value}`}
                   />
-                  <span className="flex flex-col">
-                    <span className="text-label-md">{option.title}</span>
+                  <span className="flex flex-col gap-1">
+                    <span className="flex items-center gap-2 text-body-md">
+                      <Icon className="size-3.5" />
+                      {title}
+                    </span>
                     <span
-                      id={`${id}-${option.value}`}
+                      id={`${id}-${value}`}
                       className="text-caption text-muted-foreground"
                     >
-                      {option.description}
+                      {description}
                     </span>
                   </span>
                 </label>
@@ -252,10 +272,16 @@ function VideoForm({
       </div>
 
       <div className="flex flex-col gap-3 border-t border-border pt-4">
-        <p data-slot="checks-status" className="text-body-md">
+        <p
+          data-slot="checks-status"
+          className="flex items-center gap-2 text-caption text-muted-foreground"
+        >
+          {checks.canPublish ? (
+            <CheckCircleIcon className="size-3 shrink-0 text-success-dark" />
+          ) : null}
           {checks.message}
         </p>
-        <div className="flex flex-wrap items-center justify-end gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-6">
           <p role="status" className="mr-auto text-body-md">
             {busy ? "Saving..." : notice}
           </p>
@@ -264,18 +290,19 @@ function VideoForm({
           </p>
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             disabled={busy || !isDirty}
             onClick={() => form.reset()}
           >
             Discard changes
           </Button>
-          <Button type="submit" variant="outline" disabled={busy}>
+          <Button type="submit" disabled={busy}>
             Save Changes
           </Button>
           {published ? (
             <Button
               type="button"
+              variant="outline"
               disabled={busy}
               onClick={() => run(onUnpublish)}
             >
@@ -284,6 +311,7 @@ function VideoForm({
           ) : (
             <Button
               type="button"
+              variant="outline"
               disabled={busy || !checks.canPublish}
               onClick={publish}
             >

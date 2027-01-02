@@ -5,6 +5,7 @@ import Image from "next/image"
 
 import { FieldError } from "@/components/auth/field-error"
 import { ImageIcon } from "@/components/icons/image-icon"
+import { UploadIcon } from "@/components/icons/upload-icon"
 import { Button } from "@/components/ui/button"
 
 type ThumbnailFieldProps = {
@@ -24,7 +25,8 @@ function ThumbnailField({
 
   return (
     <div data-slot="thumbnail-field" className="flex flex-col gap-2">
-      <div className="relative flex aspect-video w-60 items-center justify-center overflow-hidden rounded-[var(--radius-2)] bg-input-background">
+      <div className="flex flex-wrap items-center gap-6">
+      <div className="relative flex aspect-video w-66 items-center justify-center overflow-hidden rounded-[var(--radius-3)] bg-input-background">
         {url ? (
           // Presigned storage URL: expires, so it bypasses the image optimizer.
           <Image
@@ -55,12 +57,13 @@ function ThumbnailField({
       <Button
         type="button"
         variant="outline"
-        className="self-start"
         disabled={uploading}
         onClick={() => input.current?.click()}
       >
+        <UploadIcon />
         {uploading ? "Uploading..." : "Change Thumbnail"}
       </Button>
+      </div>
       <div role="alert">
         <FieldError message={error} />
       </div>

@@ -24,6 +24,8 @@ type UploadProgressViewProps = {
   onCancel: () => void
   onCheckNow: () => void
   onUploadAnother: () => void
+  /** The details form, shown while the file is still being sent. */
+  children?: React.ReactNode
 }
 
 function UploadProgressView({
@@ -38,6 +40,7 @@ function UploadProgressView({
   onCancel,
   onCheckNow,
   onUploadAnother,
+  children,
 }: UploadProgressViewProps) {
   const [confirming, setConfirming] = React.useState(false)
   const [copied, setCopied] = React.useState(false)
@@ -162,6 +165,8 @@ function UploadProgressView({
               ) : null}
             </div>
           )}
+
+          {children ? <div className="w-full">{children}</div> : null}
         </div>
 
         <VideoPreviewCard

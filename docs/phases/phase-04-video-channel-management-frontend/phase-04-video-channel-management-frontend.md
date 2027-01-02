@@ -1272,59 +1272,59 @@ SI-04.14b ← SI-04.14a, SI-04.4, SI-04.5, SI-04.6, SI-04.7, SI-04.8
 
 ## Deliverables
 
-- [ ] SI-04.0.1 — Infra: install batch shadcn primitives
-- [ ] SI-04.0.2 — Tests shadcn batch
-- [ ] SI-04.0.3 — Componentes de vídeo e paginação de listas
-- [ ] SI-04.0.4 — Componentes de canal
-- [ ] SI-04.1 — Descrição e duração na listagem do painel (backend)
-- [ ] SI-04.2 — Infra: sincronizar o contrato e os mocks
-- [ ] SI-04.3 — Rotas BFF de categorias, edição, publicação e thumbnail
-- [ ] SI-04.4 — Loading data on signed-in screens (Setup)
-- [ ] SI-04.5 — Proteção por segmento e casca para visitante
-- [ ] SI-04.6 — Rota BFF da listagem do painel
-- [ ] SI-04.7 — Rota BFF do canal do usuário
-- [ ] SI-04.8 — Menu da conta, logout e navegação
-- [ ] SI-04.9 — Leitura pública do canal no servidor
-- [ ] SI-04.10.0 — Drift audit: Tela de envio com o formulário
-- [ ] SI-04.10a — Tela de envio com o formulário (visual shell)
-- [ ] SI-04.10b — Tela de envio com o formulário (lógica & wiring)
-- [ ] SI-04.11.0 — Drift audit: Tela de edição e publicação do vídeo
-- [ ] SI-04.11a — Tela de edição e publicação do vídeo (visual shell)
-- [ ] SI-04.11b — Tela de edição e publicação do vídeo (lógica & wiring)
-- [ ] SI-04.12.0 — Drift audit: Painel de vídeos do canal
-- [ ] SI-04.12a — Painel de vídeos do canal (visual shell)
-- [ ] SI-04.12b — Painel de vídeos do canal (lógica & wiring)
-- [ ] SI-04.13.0 — Drift audit: Página pública do canal
-- [ ] SI-04.13a — Página pública do canal (visual shell)
-- [ ] SI-04.13b — Página pública do canal (lógica & wiring)
-- [ ] SI-04.14.0 — Drift audit: Configurações do canal
-- [ ] SI-04.14a — Configurações do canal (visual shell)
-- [ ] SI-04.14b — Configurações do canal (lógica & wiring)
+- [x] SI-04.0.1 — Infra: install batch shadcn primitives
+- [x] SI-04.0.2 — Tests shadcn batch
+- [x] SI-04.0.3 — Componentes de vídeo e paginação de listas
+- [x] SI-04.0.4 — Componentes de canal
+- [x] SI-04.1 — Descrição e duração na listagem do painel (backend)
+- [x] SI-04.2 — Infra: sincronizar o contrato e os mocks
+- [x] SI-04.3 — Rotas BFF de categorias, edição, publicação e thumbnail
+- [x] SI-04.4 — Loading data on signed-in screens (Setup)
+- [x] SI-04.5 — Proteção por segmento e casca para visitante
+- [x] SI-04.6 — Rota BFF da listagem do painel
+- [x] SI-04.7 — Rota BFF do canal do usuário
+- [x] SI-04.8 — Menu da conta, logout e navegação
+- [x] SI-04.9 — Leitura pública do canal no servidor
+- [x] SI-04.10.0 — Drift audit: Tela de envio com o formulário
+- [x] SI-04.10a — Tela de envio com o formulário (visual shell)
+- [x] SI-04.10b — Tela de envio com o formulário (lógica & wiring)
+- [x] SI-04.11.0 — Drift audit: Tela de edição e publicação do vídeo
+- [x] SI-04.11a — Tela de edição e publicação do vídeo (visual shell)
+- [x] SI-04.11b — Tela de edição e publicação do vídeo (lógica & wiring)
+- [x] SI-04.12.0 — Drift audit: Painel de vídeos do canal
+- [x] SI-04.12a — Painel de vídeos do canal (visual shell)
+- [x] SI-04.12b — Painel de vídeos do canal (lógica & wiring)
+- [x] SI-04.13.0 — Drift audit: Página pública do canal
+- [x] SI-04.13a — Página pública do canal (visual shell)
+- [x] SI-04.13b — Página pública do canal (lógica & wiring)
+- [x] SI-04.14.0 — Drift audit: Configurações do canal
+- [x] SI-04.14a — Configurações do canal (visual shell)
+- [x] SI-04.14b — Configurações do canal (lógica & wiring)
 
 **Per-screen deliverables:**
 
-- [ ] Screen Tela de envio com o formulário (/upload) is routable
-- [ ] Screen Tela de envio com o formulário (/upload) renders loading, success, and error states
-- [ ] Screen Tela de envio com o formulário (/upload) passes component and E2E tests
-- [ ] Screen Tela de edição e publicação do vídeo (/videos/[publicId]/edit) is routable
-- [ ] Screen Tela de edição e publicação do vídeo (/videos/[publicId]/edit) renders loading, success, and error states
-- [ ] Screen Tela de edição e publicação do vídeo (/videos/[publicId]/edit) passes component and E2E tests
-- [ ] Screen Painel de vídeos do canal (/my-videos) is routable
-- [ ] Screen Painel de vídeos do canal (/my-videos) renders loading, success, and error states
-- [ ] Screen Painel de vídeos do canal (/my-videos) passes component and E2E tests
-- [ ] Screen Página pública do canal (/c/[nickname]) is routable
-- [ ] Screen Página pública do canal (/c/[nickname]) renders loading, success, and error states
-- [ ] Screen Página pública do canal (/c/[nickname]) passes component and E2E tests
-- [ ] Screen Configurações do canal (/settings/channel) is routable
-- [ ] Screen Configurações do canal (/settings/channel) renders loading, success, and error states
-- [ ] Screen Configurações do canal (/settings/channel) passes component and E2E tests
+- [x] Screen Tela de envio com o formulário (/upload) is routable
+- [x] Screen Tela de envio com o formulário (/upload) renders loading, success, and error states
+- [x] Screen Tela de envio com o formulário (/upload) passes component and E2E tests
+- [x] Screen Tela de edição e publicação do vídeo (/videos/[publicId]/edit) is routable
+- [x] Screen Tela de edição e publicação do vídeo (/videos/[publicId]/edit) renders loading, success, and error states
+- [x] Screen Tela de edição e publicação do vídeo (/videos/[publicId]/edit) passes component and E2E tests
+- [x] Screen Painel de vídeos do canal (/my-videos) is routable
+- [x] Screen Painel de vídeos do canal (/my-videos) renders loading, success, and error states
+- [x] Screen Painel de vídeos do canal (/my-videos) passes component and E2E tests
+- [x] Screen Página pública do canal (/c/[nickname]) is routable
+- [x] Screen Página pública do canal (/c/[nickname]) renders loading, success, and error states
+- [x] Screen Página pública do canal (/c/[nickname]) passes component and E2E tests
+- [x] Screen Configurações do canal (/settings/channel) is routable
+- [x] Screen Configurações do canal (/settings/channel) renders loading, success, and error states
+- [x] Screen Configurações do canal (/settings/channel) passes component and E2E tests
 
 **Full test suites:**
 
-- [ ] Backend tests pass (`docker compose exec nestjs-api npm test -- --runInBand`)
-- [ ] Backend E2E tests pass (`docker compose exec nestjs-api npm run test:e2e`)
-- [ ] Backend type check and lint pass (`docker compose exec nestjs-api npx tsc --noEmit`, `npm run lint`)
-- [ ] Frontend tests pass (`docker compose exec next-frontend npm test`)
-- [ ] Frontend type check and lint pass (`docker compose exec next-frontend npx tsc --noEmit`, `npm run lint`)
-- [ ] Frontend E2E tests pass (`cd next-frontend && npx playwright test`, no host, com o dev server em `MSW_ENABLED=true`)
-- [ ] Conferência manual contra a pilha real: editar, publicar, trocar thumbnail e abrir a página pública
+- [x] Backend tests pass (`docker compose exec nestjs-api npm test -- --runInBand`)
+- [x] Backend E2E tests pass (`docker compose exec nestjs-api npm run test:e2e`)
+- [x] Backend type check and lint pass (`docker compose exec nestjs-api npx tsc --noEmit`, `npm run lint`)
+- [x] Frontend tests pass (`docker compose exec next-frontend npm test`)
+- [x] Frontend type check and lint pass (`docker compose exec next-frontend npx tsc --noEmit`, `npm run lint`)
+- [x] Frontend E2E tests pass (`cd next-frontend && npx playwright test`, no host, com o dev server em `MSW_ENABLED=true`)
+- [x] Conferência manual contra a pilha real: editar, publicar, trocar thumbnail e abrir a página pública

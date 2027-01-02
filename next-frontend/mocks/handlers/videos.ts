@@ -32,6 +32,8 @@ const EXPIRES_AT = "2099-01-01T00:00:00.000Z";
 const PUBLISHED_AT = "2026-12-01T00:00:00.000Z";
 
 const reads = new Map<string, number>();
+// Drafts whose parts are still on the way: the upstream answers them as `draft`.
+const sending = new Set<string>();
 
 const partUrl = (publicId: string, partNumber: number) => ({
   part_number: partNumber,
@@ -93,6 +95,7 @@ export const handlers = [
     }
 
     reads.delete(publicId);
+    sending.add(publicId);
     const partCount = Math.ceil(body.size_bytes / MOCK_PART_SIZE);
 
     return HttpResponse.json<Create["responses"][201]["content"]["application/json"]>(
@@ -149,6 +152,8 @@ export const handlers = [
       return fail(409, "UPLOAD_INCOMPLETE");
     }
 
+    sending.delete(publicId);
+
     return HttpResponse.json<Complete["responses"][202]["content"]["application/json"]>(
       { public_id: publicId, status: "processing" },
       { status: 202 }
@@ -166,6 +171,12 @@ export const handlers = [
     const publicId = String(params.publicId);
     if (publicId.startsWith("missing-video")) {
       return fail(404, "VIDEO_NOT_FOUND");
+    }
+
+    if (publicId.startsWith("ready-video") && sending.has(publicId)) {
+      return HttpResponse.json<Video>(
+        buildVideo({ public_id: publicId, title: publicId, status: "draft" })
+      );
     }
 
     const count = (reads.get(publicId) ?? 0) + 1;

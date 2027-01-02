@@ -1,6 +1,9 @@
 import Image from "next/image"
 import Link from "next/link"
 
+import { CommentIcon } from "@/components/icons/comment-icon"
+import { EyeIcon } from "@/components/icons/eye-icon"
+import { ThumbsUpIcon } from "@/components/icons/thumbs-up-icon"
 import { VideoFileIcon } from "@/components/icons/video-file-icon"
 import { formatDuration, formatTimeAgo } from "@/lib/video/format"
 import { cn } from "@/lib/utils"
@@ -41,7 +44,7 @@ function ChannelVideoRow({ video }: { video: ChannelVideoItem }) {
       <Link
         href={href}
         aria-label={`Edit ${video.title}`}
-        className="relative flex aspect-video w-40 shrink-0 self-start overflow-hidden rounded-[var(--radius-2)] bg-input-background"
+        className="relative flex aspect-video w-64 shrink-0 self-start overflow-hidden rounded-[var(--radius-2)] bg-input-background"
       >
         {video.thumbnail_url ? (
           // Presigned storage URL: expires, so it bypasses the image optimizer.
@@ -67,30 +70,40 @@ function ChannelVideoRow({ video }: { video: ChannelVideoItem }) {
         ) : null}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <Link href={href} className="truncate text-label-lg hover:underline">
+        <Link href={href} className="truncate text-body-lg hover:underline">
           {video.title}
         </Link>
         {video.description ? (
-          <p className="line-clamp-2 text-body-md text-muted-foreground">
+          <p className="truncate text-body-md text-muted-foreground">
             {video.description}
           </p>
         ) : null}
-        <p className="flex flex-wrap gap-x-3 text-caption text-muted-foreground">
-          <span>{count(video.views_count, "view")}</span>
-          <span>{count(video.likes_count, "like")}</span>
-          <span>{count(video.comments_count, "comment")}</span>
+        <p className="flex flex-wrap items-center gap-x-2 text-caption text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <EyeIcon className="size-3" />
+            {count(video.views_count, "view")}
+          </span>
+          <span className="flex items-center gap-1">
+            <ThumbsUpIcon className="size-3" />
+            {count(video.likes_count, "like")}
+          </span>
+          <span className="flex items-center gap-1">
+            <CommentIcon className="size-3" />
+            {count(video.comments_count, "comment")}
+          </span>
           {video.published_at ? (
-            <span>{formatTimeAgo(video.published_at)}</span>
+            <>
+              <span aria-hidden="true">•</span>
+              <span>{formatTimeAgo(video.published_at)}</span>
+            </>
           ) : null}
+          <span aria-hidden="true">•</span>
+          <span className={cn(isPublic && "text-success-dark")}>
+            {isPublic ? "Public" : "Unlisted"}
+          </span>
+          <span aria-hidden="true">•</span>
+          <span data-slot="video-status">{statusLabel(video)}</span>
         </p>
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-1 text-caption">
-        <span className={cn(isPublic && "text-success-dark")}>
-          {isPublic ? "Public" : "Unlisted"}
-        </span>
-        <span data-slot="video-status" className="text-muted-foreground">
-          {statusLabel(video)}
-        </span>
       </div>
     </li>
   )

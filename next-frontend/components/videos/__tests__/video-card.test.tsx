@@ -13,13 +13,13 @@ const video = {
 }
 
 describe("VideoCard", () => {
-  it("shows title, channel, duration and age, and links to the watch page", () => {
+  it("shows title, channel and age, and links to the watch page", () => {
     render(<VideoCard video={video} channelName="My channel" />)
 
     expect(screen.getByRole("link")).toHaveAttribute("href", "/v/abc")
     expect(screen.getByRole("heading", { name: "My video" })).toBeInTheDocument()
     expect(screen.getByText("My channel")).toBeInTheDocument()
-    expect(screen.getByText("1:01:01")).toBeInTheDocument()
+    expect(screen.queryByText("1:01:01")).toBeNull()
     expect(screen.getByText(/years ago/)).toBeInTheDocument()
   })
 })
