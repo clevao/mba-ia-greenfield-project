@@ -81,7 +81,9 @@ export class ChannelVideosService {
     return {
       public_id: video.public_id,
       title: video.title,
+      description: video.description,
       thumbnail_url: await this.thumbnailUrl(video),
+      duration_seconds: video.duration_seconds,
       status: video.status,
       visibility: video.visibility,
       published_at: video.published_at?.toISOString() ?? null,

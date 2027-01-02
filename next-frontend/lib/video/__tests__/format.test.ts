@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDuration, qualityLabel, videoLink } from "@/lib/video/format";
+import {
+  formatDuration,
+  formatTimeAgo,
+  qualityLabel,
+  videoLink,
+} from "@/lib/video/format";
 
 describe("video formatting", () => {
   it.each([
@@ -33,3 +38,20 @@ describe("video formatting", () => {
     );
   });
 });
+
+describe("formatTimeAgo", () => {
+  const now = Date.parse("2027-01-31T12:00:00.000Z")
+
+  it.each([
+    ["2027-01-31T11:59:30.000Z", "just now"],
+    ["2027-01-31T11:59:00.000Z", "1 minute ago"],
+    ["2027-01-31T09:00:00.000Z", "3 hours ago"],
+    ["2027-01-29T12:00:00.000Z", "2 days ago"],
+    ["2027-01-17T12:00:00.000Z", "2 weeks ago"],
+    ["2026-11-01T12:00:00.000Z", "3 months ago"],
+    ["2025-01-01T12:00:00.000Z", "2 years ago"],
+    ["2027-02-01T12:00:00.000Z", "just now"],
+  ])("describes %s as %s", (date, expected) => {
+    expect(formatTimeAgo(date, now)).toBe(expected)
+  })
+})

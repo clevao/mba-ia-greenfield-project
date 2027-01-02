@@ -81,3 +81,38 @@ export type CompleteUploadResponse =
 
 export type Video =
   paths["/videos/{publicId}"]["get"]["responses"][200]["content"]["application/json"];
+
+export type Categories =
+  paths["/categories"]["get"]["responses"][200]["content"]["application/json"];
+
+export type Category = Categories[number];
+
+export type UpdateVideoDto =
+  paths["/videos/{publicId}"]["patch"]["requestBody"]["content"]["application/json"];
+
+export type PublicationResponse =
+  paths["/videos/{publicId}/publication"]["put"]["responses"][200]["content"]["application/json"];
+
+export type ThumbnailResponse =
+  paths["/videos/{publicId}/thumbnail"]["put"]["responses"][200]["content"]["application/json"];
+
+// ─── Channels ─────────────────────────────────────────────────────────────────
+
+export type Channel =
+  paths["/channels/me"]["get"]["responses"][200]["content"]["application/json"];
+
+export type UpdateChannelDto =
+  paths["/channels/me"]["patch"]["requestBody"]["content"]["application/json"];
+
+export type ChannelVideoPage =
+  paths["/channels/me/videos"]["get"]["responses"][200]["content"]["application/json"];
+
+export type ChannelVideo = ChannelVideoPage["items"][number];
+
+export type PublicChannel =
+  paths["/channels/{nickname}"]["get"]["responses"][200]["content"]["application/json"];
+
+export type PublicVideoPage =
+  paths["/channels/{nickname}/videos"]["get"]["responses"][200]["content"]["application/json"];
+
+export type PublicVideo = PublicVideoPage["items"][number];

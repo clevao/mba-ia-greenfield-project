@@ -7,12 +7,15 @@ import type {
   ApiErrorEnvelope,
 } from "@/lib/api/contracts";
 import { env } from "@/lib/env";
+import { EMPTY_ACCESS_TOKEN } from "@/mocks/handlers/channels";
 
 // Reserved trigger table (shared with E2E — trigger values must not collide across test suites).
 const CONFLICT_EMAIL = "conflict@example.com";
 const BAD_REQUEST_EMAIL = "badrequest@example.com";
 const INVALID_CREDENTIALS_EMAIL = "invalid@example.com";
 const UNCONFIRMED_EMAIL = "unconfirmed@example.com";
+// Signs in to a channel without videos.
+const EMPTY_CHANNEL_EMAIL = "empty@example.com";
 
 function errorEnvelope(
   statusCode: number,
@@ -70,7 +73,13 @@ export const handlers = [
       );
     }
     return HttpResponse.json<LoginTokenPair>(
-      { access_token: "fixture-access-token", refresh_token: "fixture-refresh-token" },
+      {
+        access_token:
+          email === EMPTY_CHANNEL_EMAIL
+            ? EMPTY_ACCESS_TOKEN
+            : "fixture-access-token",
+        refresh_token: "fixture-refresh-token",
+      },
       { status: 200 }
     );
   }),

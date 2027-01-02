@@ -2126,8 +2126,16 @@
           "title": {
             "type": "string"
           },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
           "thumbnail_url": {
             "type": "string",
+            "nullable": true
+          },
+          "duration_seconds": {
+            "type": "number",
             "nullable": true
           },
           "status": {
@@ -2156,7 +2164,9 @@
         "required": [
           "public_id",
           "title",
+          "description",
           "thumbnail_url",
+          "duration_seconds",
           "status",
           "visibility",
           "published_at",

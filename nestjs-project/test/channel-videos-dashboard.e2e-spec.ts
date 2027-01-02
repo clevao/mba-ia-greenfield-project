@@ -62,6 +62,8 @@ describe('channel-videos-dashboard', () => {
         likes_count: 0,
         comments_count: 0,
       });
+      expect(item).toHaveProperty('description');
+      expect(item).toHaveProperty('duration_seconds');
     }
 
     const second = await list('?page=2&limit=2', owner.token).expect(200);
