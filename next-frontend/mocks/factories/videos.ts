@@ -3,6 +3,8 @@ import type {
   ChannelVideo,
   PublicVideo,
   Video,
+  WatchSuggestion,
+  WatchVideo,
 } from "@/lib/api/contracts";
 
 const baseVideo: Video = {
@@ -69,5 +71,37 @@ export const buildPublicVideo = (
   thumbnail_url: "http://storage.test/thumbnail.jpg",
   duration_seconds: 65,
   published_at: "2026-12-01T00:00:00.000Z",
+  ...overrides,
+});
+
+export const buildWatchVideo = (
+  overrides: Partial<WatchVideo> = {}
+): WatchVideo => ({
+  public_id: "watch-video",
+  title: "Watch video",
+  description: "A description",
+  category: null,
+  channel: { name: "Mock Channel", nickname: "mock_channel" },
+  duration_seconds: 65,
+  width: 1280,
+  height: 720,
+  thumbnail_url: "http://storage.test/thumbnail.jpg",
+  published_at: "2026-12-01T00:00:00.000Z",
+  views_count: 1234,
+  playback_url: "http://storage.test/watch/watch-video/video",
+  playback_expires_at: "2027-01-02T06:00:00.000Z",
+  ...overrides,
+});
+
+export const buildWatchSuggestion = (
+  overrides: Partial<WatchSuggestion> = {}
+): WatchSuggestion => ({
+  public_id: "suggested-video",
+  title: "Suggested video",
+  thumbnail_url: "http://storage.test/thumbnail.jpg",
+  duration_seconds: 65,
+  published_at: "2026-12-01T00:00:00.000Z",
+  views_count: 7,
+  channel: { name: "Mock Channel", nickname: "mock_channel" },
   ...overrides,
 });

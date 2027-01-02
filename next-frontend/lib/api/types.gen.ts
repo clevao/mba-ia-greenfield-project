@@ -465,6 +465,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/watch/{publicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a published video to watch
+         * @description Public or unlisted. The storage serves Range requests on playback_url. Does not count a view.
+         */
+        get: operations["WatchController_getVideo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watch/{publicId}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a temporary URL to download the original */
+        get: operations["WatchController_download"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watch/{publicId}/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count a view
+         * @description Called when the playback starts. Repeats of the same viewer within 1 hour are ignored.
+         */
+        post: operations["WatchController_addView"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/watch/{publicId}/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List videos of the same category
+         * @description Up to 12 public videos, newest first, without this one.
+         */
+        get: operations["WatchController_suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/categories": {
         parameters: {
             query?: never;
@@ -629,6 +706,37 @@ export interface components {
             page: number;
             limit: number;
             total: number;
+        };
+        WatchChannelDto: {
+            name: string;
+            nickname: string;
+        };
+        WatchVideoDto: {
+            public_id: string;
+            title: string;
+            description: string | null;
+            category: components["schemas"]["CategoryResponseDto"] | null;
+            channel: components["schemas"]["WatchChannelDto"];
+            duration_seconds: number | null;
+            width: number | null;
+            height: number | null;
+            thumbnail_url: string | null;
+            published_at: string;
+            views_count: number;
+            playback_url: string;
+            playback_expires_at: string;
+        };
+        SuggestedVideoDto: {
+            public_id: string;
+            title: string;
+            thumbnail_url: string | null;
+            duration_seconds: number | null;
+            published_at: string;
+            views_count: number;
+            channel: components["schemas"]["WatchChannelDto"];
+        };
+        SuggestedVideoListDto: {
+            items: components["schemas"]["SuggestedVideoDto"][];
         };
         ApiErrorEnvelope: {
             /** @example 401 */
@@ -1851,6 +1959,140 @@ export interface operations {
                 };
             };
             /** @description Channel not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    WatchController_getVideo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Video */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchVideoDto"];
+                };
+            };
+            /** @description Video not found or not published */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    WatchController_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Download URL */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoUrlResponseDto"];
+                };
+            };
+            /** @description Video not found or not published */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    WatchController_addView: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description 1 to 64 letters, digits or hyphens */
+                "X-Viewer-Id": string;
+            };
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Counted or ignored */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid viewer identifier */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+            /** @description Video not found or not published */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorEnvelope"];
+                };
+            };
+        };
+    };
+    WatchController_suggestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Suggestions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestedVideoListDto"];
+                };
+            };
+            /** @description Video not found or not published */
             404: {
                 headers: {
                     [name: string]: unknown;

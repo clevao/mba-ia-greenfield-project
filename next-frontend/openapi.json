@@ -1628,6 +1628,185 @@
         ]
       }
     },
+    "/watch/{publicId}": {
+      "get": {
+        "description": "Public or unlisted. The storage serves Range requests on playback_url. Does not count a view.",
+        "operationId": "WatchController_getVideo",
+        "parameters": [
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Video",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchVideoDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Video not found or not published",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get a published video to watch",
+        "tags": [
+          "watch"
+        ]
+      }
+    },
+    "/watch/{publicId}/download": {
+      "get": {
+        "operationId": "WatchController_download",
+        "parameters": [
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Download URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideoUrlResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Video not found or not published",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get a temporary URL to download the original",
+        "tags": [
+          "watch"
+        ]
+      }
+    },
+    "/watch/{publicId}/views": {
+      "post": {
+        "description": "Called when the playback starts. Repeats of the same viewer within 1 hour are ignored.",
+        "operationId": "WatchController_addView",
+        "parameters": [
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Viewer-Id",
+            "in": "header",
+            "description": "1 to 64 letters, digits or hyphens",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Counted or ignored"
+          },
+          "400": {
+            "description": "Missing or invalid viewer identifier",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Video not found or not published",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Count a view",
+        "tags": [
+          "watch"
+        ]
+      }
+    },
+    "/watch/{publicId}/suggestions": {
+      "get": {
+        "description": "Up to 12 public videos, newest first, without this one.",
+        "operationId": "WatchController_suggestions",
+        "parameters": [
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Suggestions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestedVideoListDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Video not found or not published",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "summary": "List videos of the same category",
+        "tags": [
+          "watch"
+        ]
+      }
+    },
     "/categories": {
       "get": {
         "operationId": "CategoriesController_list",
@@ -2255,6 +2434,142 @@
           "page",
           "limit",
           "total"
+        ]
+      },
+      "WatchChannelDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "nickname": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "nickname"
+        ]
+      },
+      "WatchVideoDto": {
+        "type": "object",
+        "properties": {
+          "public_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CategoryResponseDto"
+              }
+            ]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/WatchChannelDto"
+          },
+          "duration_seconds": {
+            "type": "number",
+            "nullable": true
+          },
+          "width": {
+            "type": "number",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "nullable": true
+          },
+          "thumbnail_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "published_at": {
+            "type": "string"
+          },
+          "views_count": {
+            "type": "number"
+          },
+          "playback_url": {
+            "type": "string"
+          },
+          "playback_expires_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "public_id",
+          "title",
+          "description",
+          "category",
+          "channel",
+          "duration_seconds",
+          "width",
+          "height",
+          "thumbnail_url",
+          "published_at",
+          "views_count",
+          "playback_url",
+          "playback_expires_at"
+        ]
+      },
+      "SuggestedVideoDto": {
+        "type": "object",
+        "properties": {
+          "public_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "thumbnail_url": {
+            "type": "string",
+            "nullable": true
+          },
+          "duration_seconds": {
+            "type": "number",
+            "nullable": true
+          },
+          "published_at": {
+            "type": "string"
+          },
+          "views_count": {
+            "type": "number"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/WatchChannelDto"
+          }
+        },
+        "required": [
+          "public_id",
+          "title",
+          "thumbnail_url",
+          "duration_seconds",
+          "published_at",
+          "views_count",
+          "channel"
+        ]
+      },
+      "SuggestedVideoListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedVideoDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "ApiErrorEnvelope": {
