@@ -88,8 +88,8 @@ export class ChannelVideosService {
       visibility: video.visibility,
       published_at: video.published_at?.toISOString() ?? null,
       created_at: video.created_at.toISOString(),
-      // Views, likes and comments do not exist yet.
-      views_count: 0,
+      views_count: video.view_count,
+      // Likes and comments do not exist yet.
       likes_count: 0,
       comments_count: 0,
     };

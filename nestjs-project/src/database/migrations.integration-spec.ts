@@ -7,6 +7,7 @@ import { CreateUsersAndChannels1775687773260 } from './migrations/1775687773260-
 import { CreateAuthTokens1777579850478 } from './migrations/1777579850478-CreateAuthTokens';
 import { CreateVideos1798816310266 } from './migrations/1798816310266-CreateVideos';
 import { CreateCategoriesAndPublication1798841049835 } from './migrations/1798841049835-CreateCategoriesAndPublication';
+import { AddViewCount1798899925051 } from './migrations/1798899925051-AddViewCount';
 import { Category } from '../categories/entities/category.entity';
 import { CATEGORY_NAMES } from '../test/seed-categories';
 import { Video } from '../videos/entities/video.entity';
@@ -34,6 +35,7 @@ describe('Database migrations (integration)', () => {
           CreateAuthTokens1777579850478,
           CreateVideos1798816310266,
           CreateCategoriesAndPublication1798841049835,
+          AddViewCount1798899925051,
         ],
       },
     );
@@ -64,7 +66,7 @@ describe('Database migrations (integration)', () => {
   it('should apply all migrations and create all the tables', async () => {
     const ranMigrations = await dataSource.runMigrations();
 
-    expect(ranMigrations).toHaveLength(4);
+    expect(ranMigrations).toHaveLength(5);
 
     const result = await dataSource.query<{ table_name: string }[]>(
       `SELECT table_name FROM information_schema.tables
@@ -92,7 +94,8 @@ describe('Database migrations (integration)', () => {
     expect(rows.map((row) => row.name)).toEqual(CATEGORY_NAMES);
   });
 
-  it('should keep an existing video public and unpublished', async () => {
+  it('should keep an existing video public, unpublished and without views', async () => {
+    await dataSource.undoLastMigration();
     await dataSource.undoLastMigration();
     const [user] = await dataSource.query<{ id: string }[]>(
       `INSERT INTO users (email, password) VALUES ('old@example.com', 'x') RETURNING id`,
@@ -110,15 +113,29 @@ describe('Database migrations (integration)', () => {
     await dataSource.runMigrations();
 
     const [video] = await dataSource.query<
-      { visibility: string; published_at: Date | null }[]
-    >('SELECT visibility, published_at FROM videos');
-    expect(video).toEqual({ visibility: 'public', published_at: null });
+      { visibility: string; published_at: Date | null; view_count: number }[]
+    >('SELECT visibility, published_at, view_count FROM videos');
+    expect(video).toEqual({
+      visibility: 'public',
+      published_at: null,
+      view_count: 0,
+    });
     await dataSource.query('DELETE FROM videos');
     await dataSource.query('DELETE FROM channels');
     await dataSource.query('DELETE FROM users');
   });
 
-  it('should revert the publication migration', async () => {
+  it('should revert the view count migration', async () => {
+    await dataSource.undoLastMigration();
+
+    const result = await dataSource.query<{ column_name: string }[]>(
+      `SELECT column_name FROM information_schema.columns
+       WHERE table_name = 'videos' AND column_name = 'view_count'`,
+    );
+    expect(result).toHaveLength(0);
+  });
+
+  it('should then revert the publication migration', async () => {
     await dataSource.undoLastMigration();
 
     const result = await dataSource.query<{ name: string }[]>(

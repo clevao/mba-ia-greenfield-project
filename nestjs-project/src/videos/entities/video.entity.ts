@@ -33,6 +33,7 @@ const numericTransformer: ValueTransformer = {
 @Entity('videos')
 @Index(['status', 'created_at'])
 @Index(['channel_id', 'published_at'])
+@Index(['category_id', 'published_at'])
 export class Video {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -114,6 +115,9 @@ export class Video {
 
   @Column({ type: 'varchar', length: 255, nullable: true })
   custom_thumbnail_key: string | null;
+
+  @Column({ type: 'integer', default: 0 })
+  view_count: number;
 
   @CreateDateColumn()
   created_at: Date;

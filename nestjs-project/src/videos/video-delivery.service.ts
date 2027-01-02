@@ -13,6 +13,7 @@ import {
 import { Video, VideoStatus } from './entities/video.entity';
 import { findOwnedVideo } from './find-owned-video';
 import { loadOwnerVideo } from './owner-video';
+import { sanitizeFilename } from './sanitize-filename';
 
 @Injectable()
 export class VideoDeliveryService {
@@ -71,9 +72,4 @@ export class VideoDeliveryService {
       Date.now() + this.config.urlExpirationSeconds * 1000,
     ).toISOString();
   }
-}
-
-/** Keeps only a plain file name: no path and no control characters. */
-function sanitizeFilename(filename: string): string {
-  return filename.replace(/[\p{Cc}/\\]/gu, '_');
 }

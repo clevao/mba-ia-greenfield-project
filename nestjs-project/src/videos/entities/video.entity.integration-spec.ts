@@ -101,6 +101,14 @@ describe('Video entity (integration)', () => {
     expect(video.description).toBeNull();
   });
 
+  it('should default view_count to zero', async () => {
+    const { id } = await videos.save(videoData());
+
+    const video = await videos.findOneByOrFail({ id });
+
+    expect(video.view_count).toBe(0);
+  });
+
   it('should reject a category that does not exist', async () => {
     await expect(
       videos.insert(
